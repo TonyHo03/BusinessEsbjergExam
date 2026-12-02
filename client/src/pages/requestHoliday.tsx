@@ -10,8 +10,9 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/c
 import {
     type BalancesResponse,
     type CurrentLoggedUser, type DayOffDto,
-    type EmployeeDto,
     HolidayAccount,
+    IssueSeverity,
+    type RequestPreview,
     type WorkSchedulesResponse
 } from "@/api/Api.ts";
 import {api} from "@/api/client.ts";
@@ -19,11 +20,15 @@ import {Input} from "@/components/ui/input";
 import {ArrowLeft} from "lucide-react";
 import {useAuth} from "@/components/authProvider.tsx";
 import {formatHours} from "@/lib/format.ts";
-import {addMonths, format, isBefore, startOfDay} from "date-fns";
-import {ErrorPanel} from "@/components/StatePanels.tsx";
+import {format} from "date-fns";
 import {useNavigate} from "react-router";
 
 const locale = "en-US";
+
+const ACCOUNT_LABELS: Record<HolidayAccount, string> = {
+    [HolidayAccount.Weeks1To5]: "Weeks 1-5",
+    [HolidayAccount.Week6]: "6th week",
+};
 
 export const key = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -175,11 +180,14 @@ function HolidayCalendar({range, setRange, workSchedule, daysOffByDate, DayButto
     );
 }
 
+// Backend afgør, om ansøgningen er gyldig (varsel, feriegæld, 31. august, overlap osv.)
+// Siden viser derfor svaret fra preview i stedet for at regne reglerne ud selv
 function SubmitCard({range, user, workSchedule, daysOffByDate, comment}: {range: DateRange | undefined, user: CurrentLoggedUser | null, workSchedule: WorkSchedulesResponse | null, daysOffByDate: Map<string, DayOffDto>, comment: string}) {
 
-    const [account, setAccount] = useState<HolidayAccount | null>(null);
+    const [account, setAccount] = useState<HolidayAccount>(HolidayAccount.Weeks1To5);
     const [balance, setBalance] = useState<BalancesResponse | null>(null);
-    const [error, setError] = useState<boolean>(false);
+    const [preview, setPreview] = useState<RequestPreview | null>(null);
+    const [error, setError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState<boolean>(false);
     const navigate = useNavigate();
 
@@ -192,42 +200,55 @@ function SubmitCard({range, user, workSchedule, daysOffByDate, comment}: {range:
         const groups = new Map<number, number>();
         for (const { hours } of perDay) groups.set(hours, (groups.get(hours) ?? 0) + 1);
         const breakdown = [...groups]
-            .map(([h, n]) => (n > 1 ? `${n} × ${h} h` : `${h} h`))
+            .map(([h, n]) => (n > 1 ? `${n} × ${formatHours(h)}` : formatHours(h)))
             .join(" + ");
 
         return { workingDays: days.length, totalHours, breakdown };
     }, [range, workSchedule, daysOffByDate]);
 
-
-
     useEffect(() => {
+        if (!user?.id) return;
+        api.api.balancesGet({employeeId: user.id, asOf: format(new Date(), "yyyy-MM-dd")}).then(setBalance).catch(err => console.log(err));
+    }, [user?.id]);
 
-        api.api.balancesGet({employeeId: user?.id!, asOf: new Date().toLocaleDateString(locale)}).then(setBalance).catch(err => console.log(err))
+    const input = range?.from && range.to && user?.id
+        ? {employeeId: user.id, account, startDate: format(range.from, "yyyy-MM-dd"), endDate: format(range.to, "yyyy-MM-dd"), comment}
+        : null;
 
-    }, []);
+    // Spørg backend, hver gang datoer eller konto ændres
+    useEffect(() => {
+        setPreview(null);
+        setError(null);
+        if (!input) return;
 
-    const available = account == HolidayAccount.Weeks1To5 ? balance?.availableWeeks1To5! : account == HolidayAccount.Week6 ? balance?.availableWeek6! : undefined;
-    const isEligible = (available! - summary.totalHours) >= 0;
+        let cancelled = false;
+        api.api.requestsPreview(input)
+            .then(p => { if (!cancelled) setPreview(p); })
+            .catch(async (err: any) => {
+                const problem = await err?.json?.().catch(() => null);
+                if (!cancelled) setError(problem?.title ?? "Could not check the request. Try again.");
+            });
+        return () => { cancelled = true; };
+    }, [input?.startDate, input?.endDate, account]);
 
-    const handeSubmit = async () => {
-        if (submitting) {
-            console.log("Not eligible or already submitting.")
-            return;
-        }
+    const available = account === HolidayAccount.Weeks1To5 ? balance?.availableWeeks1To5 : balance?.availableWeek6;
+    const remaining = available !== undefined ? available - summary.totalHours : undefined;
+    const issues = preview?.issues ?? [];
 
-        if (!isEligible) {setError(true); return;}
+    const handleSubmit = async () => {
+        if (!input || !preview?.isValid || submitting) return;
 
         setSubmitting(true);
-        setError(false);
-
+        setError(null);
         try {
-            await api.api.requestsSubmit({employeeId: user?.id!, account: account ?? undefined, startDate: format(range?.from!, "yyyy-MM-dd"), endDate: format(range?.to!, "yyyy-MM-dd"), comment: comment});
+            await api.api.requestsSubmit(input);
             navigate("/my-requests");
-        }
-        catch (err) {
-            setError(true);
+        } catch (err: any) {
+            // Ved valideringsfejl sender API'et preview med årsagerne tilbage
+            const body = await err?.json?.().catch(() => null);
+            if (body?.issues) setPreview(body);
+            else setError(body?.title ?? "Could not send the request. Try again.");
             setSubmitting(false);
-            console.log(err);
         }
     }
 
@@ -249,38 +270,53 @@ function SubmitCard({range, user, workSchedule, daysOffByDate, comment}: {range:
                         <p className="text-muted-foreground">Working days</p>
                     </div>
                     <div className="flex flex-col gap-2">
-                        <p className="text-2xl text-foreground font-semibold">{summary.totalHours}</p>
+                        <p className="text-2xl text-foreground font-semibold">{formatHours(summary.totalHours)}</p>
                         <p className="text-muted-foreground">{summary.breakdown}</p>
                     </div>
                 </div>
                 <Separator className="h-px"/>
                 <div className="flex flex-col gap-2">
                     <p className="font-semibold text-foreground">Holiday account</p>
-                    <Select value={account} onValueChange={setAccount}>
+                    <Select value={account} onValueChange={v => v && setAccount(v as HolidayAccount)}>
                         <SelectTrigger className="w-full min-w-0 bg-card! h-10!">
                             <SelectValue placeholder={"Choose an account"}/>
                         </SelectTrigger>
                         <SelectContent>
-                            {Object.values(HolidayAccount).map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}
+                            {Object.values(HolidayAccount).map(h => <SelectItem key={h} value={h}>{ACCOUNT_LABELS[h]}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
                 <div className="flex flex-col gap-4">
                     <div className="flex">
                         <p className="text-muted-foreground">Available now: </p>
-                        <p className="text-foreground font-semibold ml-auto">{account == HolidayAccount.Weeks1To5 ? balance?.availableWeeks1To5 : account == HolidayAccount.Week6 ? balance?.availableWeek6 : "Unknown"} h</p>
+                        <p className="text-foreground font-semibold ml-auto">{available !== undefined ? formatHours(available) : "–"}</p>
                     </div>
                     <div className="flex">
                         <p className="text-muted-foreground">This request: </p>
-                        <p className="text-foreground font-semibold ml-auto">{summary.totalHours}</p>
+                        <p className="text-foreground font-semibold ml-auto">{formatHours(summary.totalHours)}</p>
                     </div>
                     <div className="flex">
                         <p className="text-foreground font-semibold">Remaining after request:</p>
-                        <p className={`${(available! - summary.totalHours) ? "text-success-fg" : "text-destructive-fg"} font-semibold ml-auto`}>{formatHours(available! - summary.totalHours)}</p>
+                        <p className={`${remaining !== undefined && remaining < 0 ? "text-destructive-fg" : "text-success-fg"} font-semibold ml-auto`}>{remaining !== undefined ? formatHours(remaining) : "–"}</p>
                     </div>
+                    <p className="text-xs text-muted-foreground">Holiday you earn before the start date, and up to one week of holiday debt, can also be used.</p>
                 </div>
-                {error && <ErrorPanel title={"Unexpected error"} message={"Please make sure you have selected your holiday dates, selected holiday account, and made sure your holiday is set one month in advance."} onRetry={handeSubmit}/>}
-                {!error && <button onClick={handeSubmit} className="flex justify-center items-center rounded-md py-3 gap-2 bg-primary font-semibold text-primary-foreground"><ArrowLeft/> Submit request</button>}
+
+                {issues.length > 0 && (
+                    <ul className="flex flex-col gap-2">
+                        {issues.map(i => (
+                            <li key={i.code} className={`rounded-lg px-3 py-2 text-sm ${i.severity === IssueSeverity.Error ? "bg-destructive-bg text-destructive-fg" : "bg-muted text-foreground"}`}>
+                                {i.message}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                {error && <p className="text-sm text-destructive">{error}</p>}
+
+                <button onClick={handleSubmit} disabled={!preview?.isValid || submitting}
+                        className="flex justify-center items-center rounded-md py-3 gap-2 bg-primary font-semibold text-primary-foreground disabled:opacity-50">
+                    <ArrowLeft/> Submit request
+                </button>
             </CardContent>
         </Card>
     );
