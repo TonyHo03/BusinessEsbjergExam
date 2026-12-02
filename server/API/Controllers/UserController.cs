@@ -23,7 +23,8 @@ public class UserController(EmployeeService service): ControllerBase
     
     [Authorize(Policy = AccessPolicies.AdminRights)]
     [HttpPost]
-    public async Task CreateUser([FromBody] CreateEmployeeRequest request) => await service.Create(request);
+    // Returnerer den nye medarbejder, så frontend kan oprette arbejdsskemaet med det samme
+    public async Task<EmployeeDto> CreateUser([FromBody] CreateEmployeeRequest request) => await service.Create(request);
 
     [Authorize(Policy = AccessPolicies.AdminRights)]
     [HttpPut("{id}")]
