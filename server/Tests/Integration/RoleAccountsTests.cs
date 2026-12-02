@@ -11,7 +11,7 @@ public class RoleAccountsTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         name = $"{role} account",
         email = $"{role.ToLower()}{Guid.NewGuid():N}@businessesbjerg.com",
-        password = "Password123",
+        password = "MyPassword123",
         role,
         startDate = "2025-09-01"
     };
@@ -22,7 +22,7 @@ public class RoleAccountsTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var admin = factory.CreateClient();
 
         var first = await admin.PostAsJsonAsync("/api/User", NewUser("Accountant"));
-        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.True(first.StatusCode == HttpStatusCode.OK, await first.Content.ReadAsStringAsync());
         var accountantId = (await first.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
 
         var second = await admin.PostAsJsonAsync("/api/User", NewUser("Accountant"));

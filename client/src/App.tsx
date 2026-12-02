@@ -11,11 +11,12 @@ import RequireRole from "./components/RequireRole.tsx";
 import EmployeeOnly from "./components/EmployeeOnly.tsx";
 import {Roles} from "@/api/Api.ts";
 import {RequestHolidayView} from "./pages/requestHoliday.tsx";
-import {ParametersView} from "@/pages/parameters.tsx";
-import {EmployeeOverviewView} from "@/pages/employeeOverview.tsx";
-import {MyRequestsView} from "@/pages/myRequests.tsx";
-import {DashboardView} from "@/pages/dashboard.tsx";
-import {DaysOffView} from "@/pages/daysOff.tsx";
+import {ParametersView} from "./pages/parameters.tsx";
+import {EmployeeOverviewView} from "./pages/employeeOverview.tsx";
+import {MyRequestsView} from "./pages/myRequests.tsx";
+import {DashboardView} from "./pages/dashboard.tsx";
+import {DaysOffView} from "./pages/daysOff.tsx";
+import {AccountSettingsView} from "./pages/account.tsx";
 
 export function App() {
     return (
@@ -31,6 +32,7 @@ export function App() {
                             <Route path={routes.myRequests} element={<MyRequestsView/>}/>
                         </Route>
                         <Route path={routes.helpAndPolicies} element={<HelpPage/>}/>
+                        <Route path={routes.accountSettings} element={<AccountSettingsView/>}/>
 
                         <Route element={<RequireRole min={Roles.Accountant}/>}>
                             <Route path={routes.pendingApprovals} element={<PendingApprovalsPage/>}/>
@@ -42,6 +44,11 @@ export function App() {
                             <Route path={routes.parameters} element={<ParametersView/>}/>
                             <Route path={routes.daysOff} element={<DaysOffView/>}/>
                         </Route>
+
+                        <Route path={routes.pendingApprovals} element={<PendingApprovalsPage/>}/>
+                        <Route path={routes.employeeOverview} element={<EmployeeOverviewView/>}/>
+                        <Route path={routes.userManagement} element={<UserManagementView/>}/>
+                        <Route path={routes.parameters} element={<ParametersView/>}/>
                     </Route>
                 </Route>
             </Routes>

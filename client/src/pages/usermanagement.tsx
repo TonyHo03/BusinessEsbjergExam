@@ -1,5 +1,5 @@
 import {Label} from "@/components/ui/label.tsx";
-import {Ban, CalendarClock, Edit, MoreHorizontal, UserPlus} from "lucide-react";
+import {Ban, CalendarClock, Check, Copy, Edit, KeyRound, MoreHorizontal, UserPlus} from "lucide-react";
 import {Separator} from "@/components/ui/separator.tsx";
 import {Card, CardContent} from "../components/ui/card.tsx";
 import {Input} from "@/components/ui/input.tsx";
@@ -29,7 +29,7 @@ import {
     DialogTitle
 } from "@/components/ui/dialog.tsx";
 import {Button} from "@/components/ui/button.tsx";
-import {WorkScheduleDialog} from "@/components/WorkScheduleDialog.tsx";
+import {WorkScheduleDialog} from "../components/WorkScheduleDialog.tsx";
 
 
 export function UserManagementView() {
@@ -40,6 +40,7 @@ export function UserManagementView() {
     const [roleFilter, setRoleFilter] = useState<Roles | null>(null);
     const [open, setOpen] = useState<boolean>(false);
     const [openEditing, setOpenEditing] = useState<boolean>(false);
+    const [newPassword, setNewPassword] = useState<string | null>(null);
 
     const [editingEmployee, setEditingEmployee] = useState<EmployeeDto | null>(null);
     const [scheduleEmployee, setScheduleEmployee] = useState<EmployeeDto | null>(null);
@@ -49,7 +50,6 @@ export function UserManagementView() {
 
     useEffect(() => { loadEmployees(); }, []);
 
-    // Søg på navn eller email (uden forskel på store og små bogstaver) og filtrér på rolle
     const term = search.trim().toLowerCase();
     const filtered = employees.filter(e =>
         (!term || e.name?.toLowerCase().includes(term) || e.email?.toLowerCase().includes(term)) &&
@@ -106,17 +106,18 @@ export function UserManagementView() {
                     </Select>
                 </div>
             </div>
-            <UserTable employees={filtered} setEditingEmployee={setEditingEmployee} setOpenEditing={setOpenEditing} setScheduleEmployee={setScheduleEmployee}/>
-            {/* En ny medarbejder skal have et arbejdsskema, så skemadialogen åbner med det samme. Rollekontiene har ingen ferie og intet skema */}
+            <UserTable employees={filtered} setEditingEmployee={setEditingEmployee} setOpenEditing={setOpenEditing} setScheduleEmployee={setScheduleEmployee} setNewPassword={setNewPassword}/>
             <CreateEmployeeDialog open={open} setOpen={setOpen}
                                   onCreated={created => { loadEmployees(); if (created.role === Roles.Employee) setScheduleEmployee(created); }}/>
             <WorkScheduleDialog employee={scheduleEmployee} onClose={() => setScheduleEmployee(null)}/>
             <UpdateEmployeeDialog open={openEditing} setOpen={setOpenEditing} editingEmployee={editingEmployee} setEditingEmployee={setEditingEmployee}/>
+            <ResetPasswordDialog password={newPassword} onClose={() => setNewPassword(null)}/>
         </div>
     );
 }
 
-function UserTable({employees, setEditingEmployee, setOpenEditing, setScheduleEmployee}: {employees: EmployeeDto[], setEditingEmployee: (editingEmployee: EmployeeDto | null) => void, setOpenEditing: (openEditing: boolean) => void, setScheduleEmployee: (employee: EmployeeDto) => void}) {
+function UserTable({employees, setEditingEmployee, setOpenEditing, setScheduleEmployee, setNewPassword}: {employees: EmployeeDto[], setEditingEmployee: (editingEmployee: EmployeeDto | null) => void, setOpenEditing: (openEditing: boolean) => void, setScheduleEmployee: (employee: EmployeeDto) => void, setNewPassword: (newPassword: string | null) => void}) {
+
 
     const handleDeactivate = (id: string) => {
         api.api.userDeactivateUser({id: id}).then(() => window.location.reload()).catch(err => console.log(err));
@@ -124,6 +125,10 @@ function UserTable({employees, setEditingEmployee, setOpenEditing, setScheduleEm
 
     const handleActivate = (id: string) => {
         api.api.userActivateUser({id: id}).then(() => window.location.reload()).catch(err => console.log(err));
+    }
+
+    const handleReset = (id: string) => {
+        api.api.userResetPassword({id: id}).then(res => setNewPassword(res.temporaryPassword!)).catch(err => console.log(err));
     }
 
     const statusStyles = {
@@ -182,19 +187,20 @@ function UserTable({employees, setEditingEmployee, setOpenEditing, setScheduleEm
                                         <DropdownMenuItem onClick={() => {setEditingEmployee(e); setOpenEditing(true)}}>
                                             <Edit/> Edit Employee
                                         </DropdownMenuItem>
-                                        {/* Accountant- og system owner-kontiene har intet skema og kan ikke deaktiveres */}
                                         {e.role === Roles.Employee && <>
-                                            <DropdownMenuItem onClick={() => setScheduleEmployee(e)}>
-                                                <CalendarClock/> Work schedule
-                                            </DropdownMenuItem>
-                                            <DropdownMenuSeparator />
-                                            {e.status === Status.Active && <DropdownMenuItem onClick={() => handleDeactivate(e.id!)}>
-                                                <Ban/> Deactivate Employee
-                                            </DropdownMenuItem>}
-                                            {e.status === Status.Inactive && <DropdownMenuItem onClick={() => handleActivate(e.id!)}>
-                                                <Ban/> Activate Employee
-                                            </DropdownMenuItem>}
-                                        </>}
+                                        <DropdownMenuItem onClick={() => setScheduleEmployee(e)}>
+                                            <CalendarClock/> Work schedule
+                                        </DropdownMenuItem>
+                                        {e.role === Roles.Employee && <DropdownMenuItem onClick={() => handleReset(e.id!)}>
+                                            <KeyRound/> Reset Password
+                                        </DropdownMenuItem>}
+                                        <DropdownMenuSeparator />
+                                        {e.status === Status.Active && <DropdownMenuItem onClick={() => handleDeactivate(e.id!)}>
+                                            <Ban/> Deactivate Employee
+                                        </DropdownMenuItem>}
+                                        {e.status === Status.Inactive && <DropdownMenuItem onClick={() => handleActivate(e.id!)}>
+                                            <Ban/> Activate Employee
+                                        </DropdownMenuItem>}</>}
                                     </DropdownMenuContent>
                                 </DropdownMenu>
                             </TableCell>
@@ -218,7 +224,7 @@ function CreateEmployeeDialog({open, setOpen, onCreated}: {open: boolean, setOpe
     const [error, setError] = useState<string | null>()
 
     const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault(); // ellers genindlæser browseren siden, før kaldet er sendt
+        e.preventDefault();
         setSubmitting(true);
         setError(null);
         try {
@@ -229,7 +235,6 @@ function CreateEmployeeDialog({open, setOpen, onCreated}: {open: boolean, setOpe
             setPassword("");
             onCreated(created);
         } catch (err: any) {
-            // API'et sender { title: "..." } – læs den, hvis den er der
             const problem = await err?.json?.().catch(() => null);
             setError(problem?.title ?? "Could not create the employee. Check the details and try again.");
         } finally {
@@ -302,7 +307,6 @@ function UpdateEmployeeDialog({open, setOpen, editingEmployee, setEditingEmploye
             await api.api.userUpdateUser({id: editingEmployee?.id!}, {name: name, email: email, role: role!});
             window.location.reload();
         } catch (err: any) {
-            // Fx "There is already an accountant account."
             const problem = await err?.json?.().catch(() => null);
             setError(problem?.title ?? "Could not save the changes. Try again.");
         } finally {
@@ -357,6 +361,48 @@ function UpdateEmployeeDialog({open, setOpen, editingEmployee, setEditingEmploye
                         <Button type="submit" disabled={submitting}>Save Changes</Button>
                     </DialogFooter>
                 </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+type Props = {
+    password: string | null;
+    onClose: () => void;
+};
+
+export function ResetPasswordDialog({ password, onClose }: Props) {
+    const [copied, setCopied] = useState(false);
+
+    async function handleCopy() {
+        if (!password) return;
+        try {
+            await navigator.clipboard.writeText(password);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch {}
+    }
+
+    return (
+        <Dialog open={password !== null} onOpenChange={(open) => !open && onClose()}>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Temporary password</DialogTitle>
+                    <DialogDescription>
+                        Send this to the employee. It will not be shown again.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted p-4">
+                    <code className="select-all break-all font-mono text-lg tracking-wide">{password}</code>
+                    <Button variant="outline" size="icon" onClick={handleCopy} aria-label="Copy password">
+                        {copied ? <Check /> : <Copy />}
+                    </Button>
+                </div>
+
+                <DialogFooter>
+                    <Button onClick={onClose}>Done</Button>
+                </DialogFooter>
             </DialogContent>
         </Dialog>
     );
