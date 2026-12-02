@@ -93,7 +93,6 @@ export function ParametersView() {
                                         <TableCell>
                                             <div className="flex flex-col">
                                                 <span className="font-medium">{p.description}</span>
-                                                <span className="text-xs text-muted-foreground">{p.key}</span>
                                             </div>
                                         </TableCell>
                                         <TableCell className="font-semibold">{formatValue(p.kind, p.currentValue)}</TableCell>

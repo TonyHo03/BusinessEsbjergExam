@@ -274,7 +274,7 @@ function CreateEmployeeDialog({open, setOpen, onCreated}: {open: boolean, setOpe
                     </div>
                     <div className="grid gap-2">
                         <Label htmlFor="password">Temporary password</Label>
-                        <Input id="password" type="password" minLength={8} value={password}
+                        <Input id="password" type="password" minLength={12} value={password}
                                onChange={e => setPassword(e.target.value)} required />
                     </div>
 
