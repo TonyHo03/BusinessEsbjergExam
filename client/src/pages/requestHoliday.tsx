@@ -210,11 +210,14 @@ function SubmitCard({range, user, workSchedule, daysOffByDate, comment}: {range:
     const isEligible = (available! - summary.totalHours) >= 0;
 
     const handeSubmit = async () => {
-        setSubmitting(true);
-        if (!isEligible || submitting) {
+        if (submitting) {
+            console.log("Not eligible or already submitting.")
             return;
         }
 
+        if (!isEligible) {setError(true); return;}
+
+        setSubmitting(true);
         setError(false);
 
         try {

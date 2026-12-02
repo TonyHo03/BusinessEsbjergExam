@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+using System.Security.Cryptography;
 using Infra;
 using LinqToDB;
 using LinqToDB.Async;
@@ -22,6 +24,8 @@ public class EmployeeService(AppDb db, PasswordHasher hasher)
         if (await db.Employees.AnyAsync(e => e.Email == request.Email))
             throw new InvalidOperationException("A user with this email already exists.");
 
+        if (request.Password.Length < MinPasswordLength) throw new InvalidOperationException($"Password is too short, minimum length is {MinPasswordLength}");
+
         var employee = new Employee
         {
             Name = request.Name,
@@ -41,6 +45,40 @@ public class EmployeeService(AppDb db, PasswordHasher hasher)
         employee.Name = request.Name;
         employee.Email = request.Email;
         employee.Role = request.Role;
+
+        await db.UpdateAsync(employee);
+    }
+
+    public async Task<string> Reset(Guid id)
+    {
+        var employee = await db.Employees.FirstOrDefaultAsync(u => u.Id == id) ?? throw new KeyNotFoundException();
+
+        var temp = RandomNumberGenerator.GetString("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz23456789", MinPasswordLength);
+
+        employee.PasswordHash = hasher.Hash(temp);
+
+        await db.UpdateAsync(employee);
+
+        return temp;
+    }
+
+    public async Task UpdateUser(Guid id, UpdateUserRequest request)
+    {
+        var employee = await db.Employees.FirstOrDefaultAsync(u => u.Id == id) ?? throw new KeyNotFoundException();
+        employee.Name = request.Name;
+
+        await db.UpdateAsync(employee);
+    }
+
+    public async Task ChangePassword(Guid id, ChangePasswordRequest request)
+    {
+        var employee = await db.Employees.FirstOrDefaultAsync(u => u.Id == id) ?? throw new KeyNotFoundException();
+
+        var success = hasher.Verify(employee.PasswordHash, request.CurrentPassword);
+
+        if (!success) throw new ValidationException("Wrong current password");
+
+        employee.PasswordHash = hasher.Hash(request.NewPassword);
 
         await db.UpdateAsync(employee);
     }

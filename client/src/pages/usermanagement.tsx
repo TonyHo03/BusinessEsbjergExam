@@ -1,5 +1,5 @@
 import {Label} from "@/components/ui/label.tsx";
-import {Ban, CalendarClock, Edit, MoreHorizontal, UserPlus} from "lucide-react";
+import {Ban, CalendarClock, Check, Copy, Edit, KeyRound, MoreHorizontal, UserPlus} from "lucide-react";
 import {Separator} from "@/components/ui/separator.tsx";
 import {Card, CardContent} from "../components/ui/card.tsx";
 import {Input} from "@/components/ui/input.tsx";
@@ -40,6 +40,7 @@ export function UserManagementView() {
     const [roleFilter, setRoleFilter] = useState<Roles | null>(null);
     const [open, setOpen] = useState<boolean>(false);
     const [openEditing, setOpenEditing] = useState<boolean>(false);
+    const [newPassword, setNewPassword] = useState<string | null>(null);
 
     const [editingEmployee, setEditingEmployee] = useState<EmployeeDto | null>(null);
     const [scheduleEmployee, setScheduleEmployee] = useState<EmployeeDto | null>(null);
@@ -108,15 +109,17 @@ export function UserManagementView() {
                     </Select>
                 </div>
             </div>
-            <UserTable employees={filtered} setEditingEmployee={setEditingEmployee} setOpenEditing={setOpenEditing} setScheduleEmployee={setScheduleEmployee}/>
+            <UserTable employees={filtered} setEditingEmployee={setEditingEmployee} setOpenEditing={setOpenEditing} setScheduleEmployee={setScheduleEmployee} setNewPassword={setNewPassword}/>
             <CreateEmployeeDialog open={open} setOpen={setOpen}/>
             <WorkScheduleDialog employee={scheduleEmployee} onClose={() => setScheduleEmployee(null)}/>
             <UpdateEmployeeDialog open={openEditing} setOpen={setOpenEditing} editingEmployee={editingEmployee} setEditingEmployee={setEditingEmployee}/>
+            <ResetPasswordDialog password={newPassword} onClose={() => setNewPassword(null)}/>
         </div>
     );
 }
 
-function UserTable({employees, setEditingEmployee, setOpenEditing, setScheduleEmployee}: {employees: EmployeeDto[], setEditingEmployee: (editingEmployee: EmployeeDto | null) => void, setOpenEditing: (openEditing: boolean) => void, setScheduleEmployee: (employee: EmployeeDto) => void}) {
+function UserTable({employees, setEditingEmployee, setOpenEditing, setScheduleEmployee, setNewPassword}: {employees: EmployeeDto[], setEditingEmployee: (editingEmployee: EmployeeDto | null) => void, setOpenEditing: (openEditing: boolean) => void, setScheduleEmployee: (employee: EmployeeDto) => void, setNewPassword: (newPassword: string | null) => void}) {
+
 
     const handleDeactivate = (id: string) => {
         api.api.userDeactivateUser({id: id}).then(() => window.location.reload()).catch(err => console.log(err));
@@ -124,6 +127,10 @@ function UserTable({employees, setEditingEmployee, setOpenEditing, setScheduleEm
 
     const handleActivate = (id: string) => {
         api.api.userActivateUser({id: id}).then(() => window.location.reload()).catch(err => console.log(err));
+    }
+
+    const handleReset = (id: string) => {
+        api.api.userResetPassword({id: id}).then(res => setNewPassword(res.temporaryPassword!)).catch(err => console.log(err));
     }
 
     const statusStyles = {
@@ -185,6 +192,9 @@ function UserTable({employees, setEditingEmployee, setOpenEditing, setScheduleEm
                                         <DropdownMenuItem onClick={() => setScheduleEmployee(e)}>
                                             <CalendarClock/> Work schedule
                                         </DropdownMenuItem>
+                                        {e.role === Roles.Employee && <DropdownMenuItem onClick={() => handleReset(e.id!)}>
+                                            <KeyRound/> Reset Password
+                                        </DropdownMenuItem>}
                                         <DropdownMenuSeparator />
                                         {e.status === Status.Active && <DropdownMenuItem onClick={() => handleDeactivate(e.id!)}>
                                             <Ban/> Deactivate Employee
@@ -348,6 +358,50 @@ function UpdateEmployeeDialog({open, setOpen, editingEmployee, setEditingEmploye
                         <Button type="submit" disabled={submitting}>Save Changes</Button>
                     </DialogFooter>
                 </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+type Props = {
+    password: string | null;
+    onClose: () => void;
+};
+
+export function ResetPasswordDialog({ password, onClose }: Props) {
+    const [copied, setCopied] = useState(false);
+
+    async function handleCopy() {
+        if (!password) return;
+        try {
+            await navigator.clipboard.writeText(password);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch {
+            /* clipboard unavailable: the text is still selectable */
+        }
+    }
+
+    return (
+        <Dialog open={password !== null} onOpenChange={(open) => !open && onClose()}>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Temporary password</DialogTitle>
+                    <DialogDescription>
+                        Send this to the employee. It will not be shown again.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted p-4">
+                    <code className="select-all break-all font-mono text-lg tracking-wide">{password}</code>
+                    <Button variant="outline" size="icon" onClick={handleCopy} aria-label="Copy password">
+                        {copied ? <Check /> : <Copy />}
+                    </Button>
+                </div>
+
+                <DialogFooter>
+                    <Button onClick={onClose}>Done</Button>
+                </DialogFooter>
             </DialogContent>
         </Dialog>
     );

@@ -15,6 +15,7 @@ import {EmployeeOverviewView} from "./pages/employeeOverview.tsx";
 import {MyRequestsView} from "./pages/myRequests.tsx";
 import {DashboardView} from "./pages/dashboard.tsx";
 import {DaysOffView} from "./pages/daysOff.tsx";
+import {AccountSettingsView} from "./pages/account.tsx";
 
 export function App() {
     return (
@@ -28,6 +29,7 @@ export function App() {
                         <Route path={routes.requestHolidays} element={<RequestHolidayView/>}/>
                         <Route path={routes.myRequests} element={<MyRequestsView/>}/>
                         <Route path={routes.helpAndPolicies} element={<HelpPage/>}/>
+                        <Route path={routes.accountSettings} element={<AccountSettingsView/>}/>
 
                         <Route element={<RequireRole min={Roles.Accountant}/>}>
                             <Route path={routes.pendingApprovals} element={<PendingApprovalsPage/>}/>

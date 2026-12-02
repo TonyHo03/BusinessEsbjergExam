@@ -387,6 +387,19 @@ export interface UpdateEmployeeRequest {
   role?: Roles;
 }
 
+export interface ResetPasswordResponse {
+  temporaryPassword?: string;
+}
+
+export interface UpdateUserRequest {
+  name?: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword?: string;
+  newPassword?: string;
+}
+
 export interface WorkSchedulesResponse {
   /** @format date */
   employeeStartDate?: string;
@@ -509,6 +522,11 @@ export interface UserGetUserByEmailParams {
 }
 
 export interface UserUpdateUserParams {
+  /** @format guid */
+  id: string;
+}
+
+export interface UserResetPasswordParams {
   /** @format guid */
   id: string;
 }
@@ -1228,6 +1246,59 @@ export class Api<
     ) =>
       this.request<void, any>({
         path: `/api/User/${id}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags User
+     * @name UserResetPassword
+     * @request PUT:/api/User/reset/{id}
+     */
+    userResetPassword: (
+      { id }: UserResetPasswordParams,
+      params: RequestParams = {},
+    ) =>
+      this.request<ResetPasswordResponse, any>({
+        path: `/api/User/reset/${id}`,
+        method: "PUT",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags User
+     * @name UserUpdateMe
+     * @request PUT:/api/User/me
+     */
+    userUpdateMe: (data: UpdateUserRequest, params: RequestParams = {}) =>
+      this.request<Blob, any>({
+        path: `/api/User/me`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags User
+     * @name UserChangePassword
+     * @request PUT:/api/User/me/password
+     */
+    userChangePassword: (
+      data: ChangePasswordRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<Blob, any>({
+        path: `/api/User/me/password`,
         method: "PUT",
         body: data,
         type: ContentType.Json,

@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Infra;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Service;
@@ -22,6 +23,7 @@ public class AuthController(EmployeeService employeeService, JwtTokenService jwt
 
         var user = await employeeService.Login(req.Email, req.Password);
         if (user is null) return NotFound();
+        if (user.Status == Status.Inactive) return Forbid();
 
         var (token, expires) = jwt.Create(user);
         HttpContext.Response.Cookies.Append(CookieName, token, new CookieOptions

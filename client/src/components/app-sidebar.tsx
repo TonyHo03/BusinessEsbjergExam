@@ -8,7 +8,7 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
-    SidebarHeader,
+    SidebarHeader, SidebarMenuButton, SidebarMenuItem,
     SidebarRail,
     SidebarSeparator,
 } from "@/components/ui/sidebar"
@@ -28,6 +28,7 @@ import {NavLink} from "react-router";
 import logo from "../assets/logo.svg";
 import {Roles} from "@/api/Api.ts";
 import {hasRole} from "@/lib/utils.ts";
+import {Separator} from "@/components/ui/separator.tsx";
 
 export const routes = {
     dashboard: "/dashboard",
@@ -38,7 +39,8 @@ export const routes = {
     userManagement: "/usermanagement",
     parameters: "/parameters",
     daysOff: "/days-off",
-    helpAndPolicies: "/help"
+    helpAndPolicies: "/help",
+    accountSettings: "/account"
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -64,24 +66,22 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
     return (
         <Sidebar collapsible="icon" {...props}>
-            <SidebarHeader className="px-6 pt-6 gap-6">
-                {/*<TeamSwitcher teams={data.teams} />*/}
+            <SidebarHeader className="px-4 pt-6 gap-6">
                 <img src={logo} alt="Business Esbjerg" className="h-9 w-auto self-start"/>
-                <p>Holiday Planner</p>
+                <p className="group-data-[collapsible=icon]:hidden">Holiday Planner</p>
             </SidebarHeader>
-            <SidebarContent className="gap-4 px-2">
+            <SidebarContent className="flex items-center gap-4">
                 {hasRole(user?.role, Roles.Employee) && <NavEmployee items={employeeItems}/>}
                 {hasRole(user?.role, Roles.Accountant) && <NavAccounting items={accountingItems}/>}
                 {hasRole(user?.role, Roles.Admin) && <NavAdmin items={adminItems}/>}
             </SidebarContent>
             <SidebarFooter>
-                <div className="hidden flex-col gap-[18px] md:flex">
-                    <NavLink to="/help" className="flex items-center gap-2.5 px-3 text-[14px] leading-normal text-sidebar-foreground font-medium hover:text-ink">
-                        <CircleHelp className="size-[18px] shrink-0" aria-hidden />
-                        Help &amp; company policy
-                    </NavLink>
-                    <div className="h-px bg-line" />
-                </div>
+                <SidebarMenuItem className="">
+                    <SidebarMenuButton render={<a href={"/help"} />}>
+                        <CircleHelp/>
+                        <span>Help &amp; company policy</span>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
                 <SidebarSeparator className="h-px bg-sidebar-foreground!"/>
                 <NavUser user={{name: user?.name!, email: user?.email!}} />
             </SidebarFooter>

@@ -13,10 +13,11 @@ import {
   SidebarMenu,
   SidebarMenuAction,
   SidebarMenuButton,
-  SidebarMenuItem,
+  SidebarMenuItem, SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar"
 import { MoreHorizontalIcon, FolderIcon, ArrowRightIcon, Trash2Icon } from "lucide-react"
+import * as React from "react";
 
 export function NavAccounting({
   items,
@@ -29,8 +30,9 @@ export function NavAccounting({
 }) {
   const { isMobile } = useSidebar()
   return (
-      <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+      <SidebarGroup>
         <SidebarGroupLabel>Accounting</SidebarGroupLabel>
+        <SidebarSeparator className="h-px bg-sidebar-foreground! opacity-50 invisible group-data-[collapsible=icon]:visible"/>
         <SidebarMenu className="font-medium gap-2">
           {items.map((item) => (
               <SidebarMenuItem key={item.title}>
