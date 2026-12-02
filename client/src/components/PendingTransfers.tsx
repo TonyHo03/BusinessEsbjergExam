@@ -47,7 +47,7 @@ export function PendingTransfers() {
             <h2 id="transfers-title" className="text-[#0F2338] text-xl font-normal">Transfer requests</h2>
 
             {error && (
-                <p role="alert" className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#B5583B]">{error}</p>
+                <p role="alert" className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#9C4A30]">{error}</p>
             )}
 
             {items.length > 0 && (

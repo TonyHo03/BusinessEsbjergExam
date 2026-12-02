@@ -8,7 +8,7 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
-    SidebarHeader, SidebarMenuButton, SidebarMenuItem,
+    SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
     SidebarRail,
     SidebarSeparator,
 } from "@/components/ui/sidebar"
@@ -77,12 +77,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 {hasRole(user?.role, Roles.Admin) && <NavAdmin items={adminItems}/>}
             </SidebarContent>
             <SidebarFooter>
-                <SidebarMenuItem className="">
-                    <SidebarMenuButton render={<a href={"/help"} />}>
-                        <CircleHelp/>
-                        <span>Help &amp; company policy</span>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
+                {/* Et listepunkt skal ligge i en liste, så skærmlæsere læser det rigtigt op */}
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton render={<a href={"/help"} />}>
+                            <CircleHelp/>
+                            <span>Help &amp; company policy</span>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
                 <SidebarSeparator className="h-px bg-sidebar-foreground!"/>
                 <NavUser user={{name: user?.name!, email: user?.email!}} />
             </SidebarFooter>

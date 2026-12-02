@@ -79,7 +79,7 @@ export function MyRequestsView() {
             <Separator className="h-px"/>
 
             {error && (
-                <p role="alert" className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#B5583B]">{error}</p>
+                <p role="alert" className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#9C4A30]">{error}</p>
             )}
 
             <div className="flex w-full gap-4">
@@ -138,7 +138,7 @@ export function MyRequestsView() {
                                         <div className="flex flex-col gap-1 items-start">
                                             <Badge className={statusStyles[r.status!]}>{statusLabels[r.status!] ?? r.status}</Badge>
                                             {r.rejectionReason && (
-                                                <span className="text-xs text-[#B5583B] whitespace-normal">
+                                                <span className="text-xs text-[#9C4A30] whitespace-normal">
                                                     {r.status === "Approved" ? "Cancellation declined: " : ""}“{r.rejectionReason}”
                                                 </span>
                                             )}
@@ -195,7 +195,7 @@ export function MyRequestsView() {
                                         <TableCell>
                                             <div className="flex flex-col gap-1 items-start">
                                                 <Badge className={statusStyles[t.status!]}>{statusLabels[t.status!] ?? t.status}</Badge>
-                                                {t.rejectionReason && <span className="text-xs text-[#B5583B] whitespace-normal">“{t.rejectionReason}”</span>}
+                                                {t.rejectionReason && <span className="text-xs text-[#9C4A30] whitespace-normal">“{t.rejectionReason}”</span>}
                                             </div>
                                         </TableCell>
                                         <TableCell>{formatDate(t.createdAt!)}</TableCell>

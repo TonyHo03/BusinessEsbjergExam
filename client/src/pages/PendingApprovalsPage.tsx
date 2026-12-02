@@ -25,7 +25,7 @@ export function PendingApprovalsPage() {
                 <Separator className="h-px" />
 
                 {actionError && (
-                    <p role="alert" className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#B5583B]">
+                    <p role="alert" className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#9C4A30]">
                         {actionError}
                     </p>
                 )}
@@ -166,7 +166,7 @@ function RequestRow({ item, busy, onApprove, onReject }: RequestRowProps) {
                                       className="w-full rounded-lg border-2 border-[#E9E1D6] bg-card p-3 text-sm text-[#023459] outline-none focus-visible:border-[#CE6B4C]"
                                       aria-invalid={reasonError !== null} aria-describedby={reasonError ? `${reasonId}-error` : undefined}
                                       onChange={(event) => { setReason(event.target.value); setReasonError(null); }} />
-                            {reasonError && <p id={`${reasonId}-error`} className="text-sm text-[#B5583B]">{reasonError}</p>}
+                            {reasonError && <p id={`${reasonId}-error`} className="text-sm text-[#9C4A30]">{reasonError}</p>}
                             <div className="flex gap-2">
                                 <button type="button" disabled={busy} className={primaryButton} onClick={() => void confirmReject()}>
                                     {cancellation ? 'Keep holiday' : 'Reject request'}

@@ -4,7 +4,7 @@
 :root {
     --sidebar: #FFFFFF;
     --sidebar-foreground: #516080;           /* warm ivory, for item text and icons */
-    --sidebar-primary: #CE6B4C;              /* terracotta */
+    --sidebar-primary: #B5583B;              /* terracotta (mørkere for kontrast 4,7:1) */
     --sidebar-primary-foreground: #FFFFFF;
     --sidebar-accent: #F3F4F6;               /* new: lighter navy, for hover */
     --sidebar-accent-foreground: #516080;
@@ -17,12 +17,12 @@
     --card-foreground: #051E35;
     --popover: #FFFFFF;
     --popover-foreground: #051E35;
-    --primary: #CE6B4C;              /* terracotta */
+    --primary: #B5583B;              /* terracotta (mørkere for kontrast 4,7:1) */
     --primary-foreground: #FFFFFF;
     --secondary: #F4EDE0;            /* new: a touch deeper than the ivory, for the info box */
     --secondary-foreground: #023459;
     --muted: #F4EDE0;                /* new: table header and info box */
-    --muted-foreground: #5F7183;     /* new: muted navy-gray for secondary text */
+    --muted-foreground: #4F6072;     /* muted navy-gray (kontrast 5,5:1 på muted) */
     --accent: #F4EDE0;
     --accent-foreground: #023459;
     --border: #E9E1D6;               /* warm beige */

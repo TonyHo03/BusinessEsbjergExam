@@ -27,7 +27,7 @@ const formatValue = (kind?: string | null, value?: string | null) =>
 
 const statusStyles: Record<string, string> = {
     Current: "bg-success-bg text-success-fg",
-    Upcoming: "bg-[#CE6B4C]/15 text-[#B5583B]",
+    Upcoming: "bg-[#CE6B4C]/15 text-[#9C4A30]",
     Past: "bg-muted text-muted-foreground",
 };
 
@@ -62,7 +62,7 @@ export function ParametersView() {
             <Separator className="h-px"/>
 
             {error && (
-                <p role="alert" className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#B5583B]">{error}</p>
+                <p role="alert" className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#9C4A30]">{error}</p>
             )}
 
             <div className="border rounded-xl bg-card">
@@ -122,7 +122,7 @@ export function ParametersView() {
                                                             <Badge className={statusStyles[v.status ?? "Past"]}>{v.status}</Badge>
                                                             {v.status === "Upcoming" && (
                                                                 <button type="button" onClick={() => handleDelete(v.id!)}
-                                                                        className="inline-flex items-center gap-1 text-[#B5583B] hover:underline">
+                                                                        className="inline-flex items-center gap-1 text-[#9C4A30] hover:underline">
                                                                     <Trash2 className="size-4"/> Delete
                                                                 </button>
                                                             )}

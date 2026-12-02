@@ -148,7 +148,7 @@ export function WorkScheduleDialog({employee, onClose}: { employee: EmployeeDto 
                                     </span>
                                     <span className="text-muted-foreground">· {formatHours(s.weeklyHours ?? 0)} per week</span>
                                     {s.isCurrent && <Badge className="bg-success-bg text-success-fg ml-auto">Current</Badge>}
-                                    {!s.isCurrent && s.effectiveFrom! > today() && <Badge className="bg-[#CE6B4C]/15 text-[#B5583B] ml-auto">Upcoming</Badge>}
+                                    {!s.isCurrent && s.effectiveFrom! > today() && <Badge className="bg-[#CE6B4C]/15 text-[#9C4A30] ml-auto">Upcoming</Badge>}
                                     {canDelete(s) && (confirmDelete === s.id ? (
                                         <div className="flex gap-1">
                                             <Button type="button" variant="destructive" size="sm" disabled={submitting}
@@ -171,7 +171,7 @@ export function WorkScheduleDialog({employee, onClose}: { employee: EmployeeDto 
                         ))}
                     </div>
                 ) : (
-                    <p className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#B5583B]">
+                    <p className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#9C4A30]">
                         {employee?.name} has no work schedule yet, so no balance can be calculated. Add one below.
                     </p>
                 )}
