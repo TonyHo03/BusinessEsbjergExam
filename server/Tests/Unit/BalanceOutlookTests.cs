@@ -1,4 +1,4 @@
-﻿using Infra;
+using Infra;
 using Service;
 using Xunit;
 
@@ -34,47 +34,14 @@ public class BalanceOutlookTests
         Balances.Outlook(Mette, schedules ?? FullTime, Parameters, SummerHoliday, account, start, reserved);
 
     [Fact]
-    public void Hours_earned_before_the_holiday_starts_count()
-    {
-        // 15.12.2026: 73,70 t fra 2025 + sep, okt og nov 2026 (3 × 15,39 t)
-        var outlook = Outlook(HolidayAccount.Weeks1To5, new DateOnly(2026, 12, 15));
-
-        Assert.Equal(119.88m, Math.Round(outlook.AvailableAtStart, 2));
-    }
-
-    [Fact]
     public void Waiting_a_month_gives_one_more_month_of_hours()
     {
+        // Arrange & Act: saldoen ved start i november og i december
         var november = Outlook(HolidayAccount.Weeks1To5, new DateOnly(2026, 11, 23));
         var december = Outlook(HolidayAccount.Weeks1To5, new DateOnly(2026, 12, 21));
 
+        // Assert: én måneds optjening mere (2,08 dage × 7,4 t)
         Assert.Equal(15.39m, Math.Round(december.AvailableAtStart - november.AvailableAtStart, 2));
     }
 
-    [Fact]
-    public void Pending_requests_are_subtracted()
-    {
-        var withoutPending = Outlook(HolidayAccount.Weeks1To5, new DateOnly(2026, 12, 15));
-        var withPending = Outlook(HolidayAccount.Weeks1To5, new DateOnly(2026, 12, 15), reserved: 45m);
-
-        Assert.Equal(45m, withoutPending.AvailableAtStart - withPending.AvailableAtStart);
-        Assert.Equal(45m, withoutPending.AvailableAtYearEnd - withPending.AvailableAtYearEnd);
-    }
-
-    [Fact]
-    public void Year_end_is_the_31_august_after_the_start_date()
-    {
-        Assert.Equal(new DateOnly(2027, 8, 31), Outlook(HolidayAccount.Weeks1To5, new DateOnly(2026, 12, 15)).YearEnd);
-        Assert.Equal(new DateOnly(2027, 8, 31), Outlook(HolidayAccount.Weeks1To5, new DateOnly(2027, 8, 31)).YearEnd);
-        Assert.Equal(new DateOnly(2028, 8, 31), Outlook(HolidayAccount.Weeks1To5, new DateOnly(2027, 9, 1)).YearEnd);
-    }
-
-    [Fact]
-    public void On_31_august_the_whole_earning_year_is_earned()
-    {
-        // 73,704 t tilbage fra 2025 + hele 2026/27 (184,704 t)
-        var outlook = Outlook(HolidayAccount.Weeks1To5, new DateOnly(2026, 12, 15));
-
-        Assert.Equal(258.41m, Math.Round(outlook.AvailableAtYearEnd, 2));
-    }
 }

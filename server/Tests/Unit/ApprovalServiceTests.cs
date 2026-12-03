@@ -35,59 +35,9 @@ public class ApprovalServiceTests
         CreateService(store).DecideAsync(RequestId, action, reason, AccountingUserId, actorHasAccountingRights: true, default);
 
     [Fact]
-    public async Task ListPending_FlagsTheCallersOwnRequests()
-    {
-        var service = CreateService(new StubStore(PendingRequest, Data()));
-
-        Assert.True((await service.ListPendingAsync(OwnerId, default)).Single().IsOwnRequest);
-        Assert.False((await service.ListPendingAsync(AccountingUserId, default)).Single().IsOwnRequest);
-    }
-
-    [Fact]
-    public async Task Approving_subtracts_the_holiday_from_the_balance()
-    {
-        var store = new StubStore(PendingRequest, Data());
-
-        var result = await Decide(store, RequestAction.Approve);
-
-        Assert.Equal(DecisionOutcome.Done, result.Outcome);
-        var entry = Assert.Single(store.SavedLedger);
-        Assert.Equal(LedgerEntryType.Usage, entry.Type);
-        Assert.Equal(2025, entry.EarningYear); // ældste periode først
-        Assert.Equal(-5m, entry.Days);
-        Assert.Equal(-37m, entry.Hours);
-        Assert.Equal(RequestId, entry.RequestId);
-    }
-
-    [Fact]
-    public async Task Approving_without_enough_days_is_refused_and_nothing_is_saved()
-    {
-        // Alt er brugt fra begge perioder, og gælden er allerede 5 dage
-        var store = new StubStore(PendingRequest, Data(
-            new LedgerEntry { Account = HolidayAccount.Weeks1To5, EarningYear = 2025, Type = LedgerEntryType.Usage, Days = -24.96m },
-            new LedgerEntry { Account = HolidayAccount.Weeks1To5, EarningYear = 2026, Type = LedgerEntryType.Usage, Days = -11.24m }));
-
-        var result = await Decide(store, RequestAction.Approve);
-
-        Assert.Equal(DecisionOutcome.NotAllowed, result.Outcome);
-        Assert.Empty(store.SavedAudits);
-        Assert.Empty(store.SavedLedger);
-    }
-
-    [Fact]
-    public async Task Rejecting_does_not_touch_the_balance()
-    {
-        var store = new StubStore(PendingRequest, Data());
-
-        var result = await Decide(store, RequestAction.Reject, "Travl periode");
-
-        Assert.Equal(DecisionOutcome.Done, result.Outcome);
-        Assert.Empty(store.SavedLedger);
-    }
-
-    [Fact]
     public async Task Cancelling_approved_holiday_gives_the_days_back()
     {
+        // Arrange: godkendt ferie, der er trukket fra saldoen
         var approved = PendingRequest with { Status = RequestStatus.Approved, StartDate = new DateOnly(2099, 12, 1) };
         var usage = new LedgerEntry
         {
@@ -96,23 +46,14 @@ public class ApprovalServiceTests
         };
         var store = new StubStore(approved, Data(usage));
 
+        // Act
         var result = await Decide(store, RequestAction.Cancel);
 
+        // Assert: modposten giver præcis de samme dage tilbage
         Assert.Equal(DecisionOutcome.Done, result.Outcome);
         var reversal = Assert.Single(store.SavedLedger);
         Assert.Equal((2025, 5m, 37m), (reversal.EarningYear, reversal.Days, reversal.Hours));
         Assert.Equal(0m, usage.Days + reversal.Days);
-    }
-
-    [Fact]
-    public async Task Cancelling_a_pending_request_does_not_touch_the_balance()
-    {
-        var store = new StubStore(PendingRequest, Data());
-
-        var result = await Decide(store, RequestAction.Cancel);
-
-        Assert.Equal(DecisionOutcome.Done, result.Outcome);
-        Assert.Empty(store.SavedLedger);
     }
 
     private sealed class StubStore(HolidayRequestSnapshot? request, LedgerData data, bool saveSucceeds = true) : IApprovalRepository

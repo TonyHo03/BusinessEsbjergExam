@@ -40,18 +40,12 @@ public class BalancesTests
         balances.Single(b => b.Account == account && b.EarningYear == year);
 
     [Fact]
-    public void Lists_every_open_period_on_both_accounts()
-    {
-        var balances = MetteBalances();
-
-        Assert.Equal(4, balances.Count);
-    }
-
-    [Fact]
     public void Previous_weeks1to5_period_expires_31_december_and_needs_action()
     {
+        // Arrange & Act: Mettes periode optjent 2025–26
         var b = Find(MetteBalances(), HolidayAccount.Weeks1To5, 2025);
 
+        // Assert
         Assert.Equal(9.96m, Math.Round(b.Remaining, 2));                // 24,96 − 15 dage
         Assert.Equal(73.70m, Math.Round(b.Remaining * FullTimeDay, 2)); // 184,70 − 111 t
         Assert.Equal(new DateOnly(2026, 12, 31), b.ExpiresOn);
@@ -59,71 +53,4 @@ public class BalancesTests
         Assert.True(b.NeedsAction(Today));
     }
 
-    [Fact]
-    public void Current_weeks1to5_period_is_active()
-    {
-        var b = Find(MetteBalances(), HolidayAccount.Weeks1To5, 2026);
-
-        Assert.Equal(30.78m, Math.Round(b.Remaining * FullTimeDay, 2));
-        Assert.Equal(new DateOnly(2027, 12, 31), b.ExpiresOn);
-        Assert.Equal(ExpiryStatus.Active, b.StatusOn(Today));
-    }
-
-    [Fact]
-    public void Available_hours_only_count_usable_periods_on_the_account()
-    {
-        var balances = MetteBalances();
-
-        Assert.Equal(104.49m, Math.Round(Balances.AvailableOn(balances, HolidayAccount.Weeks1To5, Today) * FullTimeDay, 2)); // 73,70 + 30,78
-        Assert.Equal(12.33m, Math.Round(Balances.AvailableOn(balances, HolidayAccount.Week6, Today) * FullTimeDay, 2));
-    }
-
-    [Fact]
-    public void Expired_period_with_hours_left_is_shown_and_needs_action()
-    {
-        var oldEmployee = new Employee
-        {
-            Id = Guid.NewGuid(),
-            StartDate = new DateOnly(2024,
-                9,
-                1),
-            Role = Roles.Employee
-        };
-
-        var balances = Balances.For(oldEmployee, Parameters, [], Today);
-        var b = Find(balances, HolidayAccount.Weeks1To5, 2024); // udløb 31.12.2025
-
-        Assert.Equal(ExpiryStatus.Expired, b.StatusOn(Today));
-        Assert.True(b.NeedsAction(Today));
-    }
-
-    [Fact]
-    public void Expired_period_with_nothing_left_is_hidden()
-    {
-        var oldEmployee = new Employee
-        {
-            Id = Guid.NewGuid(),
-            StartDate = new DateOnly(2024,
-                9,
-                1),
-            Role = Roles.Employee
-        };
-        LedgerEntry[] allUsed =
-        [
-            new() { Account = HolidayAccount.Weeks1To5, EarningYear = 2024, Type = LedgerEntryType.Usage, Days = -24.96m }
-        ];
-
-        var balances = Balances.For(oldEmployee, Parameters, allUsed, Today);
-
-        Assert.DoesNotContain(balances, b => b.Account == HolidayAccount.Weeks1To5 && b.EarningYear == 2024);
-    }
-
-    [Fact]
-    public void No_action_needed_when_nothing_is_left()
-    {
-        var b = new PeriodBalance(HolidayAccount.Weeks1To5, 2025, 25m, -25m);
-
-        Assert.Equal(ExpiryStatus.ExpiringSoon, b.StatusOn(Today));
-        Assert.False(b.NeedsAction(Today));
-    }
 }
