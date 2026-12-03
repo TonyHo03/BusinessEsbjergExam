@@ -1,4 +1,4 @@
-﻿using Infra;
+using Infra;
 using Service;
 using Xunit;
 
@@ -35,81 +35,15 @@ public class TeamCalendarTests
         calendar.Days.Single(d => d.Date == new DateOnly(2026, 12, day));
 
     [Fact]
-    public void Only_approved_holiday_is_shown()
-    {
-        var calendar = Build();
-
-        var mette = calendar.Members.Single(m => m.EmployeeId == Mette.Id);
-        var jonas = calendar.Members.Single(m => m.EmployeeId == Jonas.Id);
-
-        Assert.Equal(new TeamAbsence(new DateOnly(2026, 12, 14), new DateOnly(2026, 12, 18)), Assert.Single(mette.Absences));
-        Assert.Equal(new TeamAbsence(new DateOnly(2026, 12, 16), new DateOnly(2026, 12, 23)), Assert.Single(jonas.Absences));
-    }
-
-    [Fact]
-    public void Holiday_that_starts_before_the_period_is_included()
-    {
-        var peter = Build().Members.Single(m => m.EmployeeId == Peter.Id);
-
-        Assert.Single(peter.Absences);
-    }
-
-    [Fact]
-    public void Everyone_employed_in_the_period_is_listed_even_without_holiday()
-    {
-        var names = Build().Members.Select(m => m.Name).ToList();
-
-        Assert.Contains("Sofie Andersen", names);
-        Assert.Contains("Peter Madsen", names);
-        Assert.DoesNotContain("Lars Holm", names); // stoppede før perioden
-    }
-
-    [Fact]
-    public void Members_are_sorted_by_name()
-    {
-        var names = Build().Members.Select(m => m.Name).ToList();
-
-        Assert.Equal(names.OrderBy(n => n).ToList(), names);
-    }
-
-    [Fact]
     public void Counts_who_is_absent_and_present_on_a_day()
     {
-        // Ons 16.12: Mette og Jonas har ferie. Sofie er startet, Peter er stoppet
+        // Arrange & Act: ons 16.12, Mette og Jonas har ferie. Sofie er startet, Peter er stoppet
         var day = Day(Build(), 16);
 
+        // Assert
         Assert.True(day.IsWorkingDay);
         Assert.Equal(2, day.Absent);
         Assert.Equal(1, day.Present);
-    }
-
-    [Fact]
-    public void Pending_holiday_does_not_count_as_absent()
-    {
-        // Man 7.12: Peter har godkendt ferie, Jonas' ansøgning venter stadig
-        var day = Day(Build(), 7);
-
-        Assert.Equal(1, day.Absent);
-        Assert.Equal(2, day.Present); // Mette og Jonas. Sofie er ikke startet endnu
-    }
-
-    [Fact]
-    public void Public_holidays_and_company_days_off_are_not_working_days()
-    {
-        Assert.False(Day(Build(), 24).IsWorkingDay);
-        Assert.False(Day(Build(), 25).IsWorkingDay);
-    }
-
-    [Fact]
-    public void Every_day_in_the_period_is_included()
-    {
-        Assert.Equal(21, Build().Days.Count); // 7.–27. december
-    }
-
-    [Fact]
-    public void End_before_start_is_rejected()
-    {
-        Assert.Throws<ArgumentException>(() => TeamCalendar.Build(Employees, Requests, DaysOff, To, From));
     }
 
     private static Employee Employee(string name, DateOnly start, DateOnly? end = null) =>

@@ -1,17 +1,20 @@
-﻿import {expect, test} from "@playwright/test";
+import {expect, test} from "@playwright/test";
 import {login, pickDates, randomWeekAhead, tuesdayAndWednesday, users} from "./helpers";
 
 test("an employee sees why a request is not allowed, and a valid request ends up in my requests", async ({page}) => {
+    // Arrange
     await login(page, users.mette);
 
-    // Næste uge er for tidligt: almindelig ferie kræver 1 måneds varsel
+    // Act: næste uge er for tidligt, almindelig ferie kræver 1 måneds varsel
     await page.goto("/request-holidays");
     const tooSoon = tuesdayAndWednesday(1);
     await pickDates(page, tooSoon.start, tooSoon.end);
+
+    // Assert: fejlen vises, og knappen er spærret
     await expect(page.getByText(/requires 1 month\(s\) notice/)).toBeVisible();
     await expect(page.getByRole("button", {name: "Submit request"})).toBeDisabled();
 
-    // Med nok varsel kan den sendes og står som afventende
+    // Act: med nok varsel kan den sendes
     const comment = `E2E ${Date.now()}`;
     const later = randomWeekAhead();
     await page.goto("/request-holidays");
@@ -19,6 +22,7 @@ test("an employee sees why a request is not allowed, and a valid request ends up
     await page.getByPlaceholder("Add a short note...").fill(comment);
     await page.getByRole("button", {name: "Submit request"}).click();
 
+    // Assert: den står som afventende under My requests
     await expect(page).toHaveURL(/\/my-requests/);
     const row = page.getByRole("row").filter({hasText: comment});
     await expect(row).toContainText("Pending");
