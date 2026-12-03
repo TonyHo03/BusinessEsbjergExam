@@ -181,7 +181,8 @@ export function DashboardView() {
                 </>
             )}
 
-            <TeamCalendar team={team} from={asOf}/>
+            {/* Vises først, når saldoen er på plads, så kalenderen ikke bliver skubbet ned under indlæsning */}
+            {(balances || balanceError) && <TeamCalendar team={team} from={asOf}/>}
 
             {user?.id && (
                 <TransferDialog employeeId={user.id} earningYear={transferFrom?.year ?? null} remainingDays={transferFrom?.days ?? 0}
