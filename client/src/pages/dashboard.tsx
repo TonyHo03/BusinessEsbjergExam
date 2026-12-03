@@ -27,7 +27,7 @@ const periodLabel = (account?: string | null, year?: number | null) =>
 
 const statusStyles: Record<string, string> = {
     Active: "bg-success-bg text-success-fg",
-    ExpiringSoon: "bg-[#CE6B4C]/15 text-[#B5583B]",
+    ExpiringSoon: "bg-[#CE6B4C]/15 text-[#9C4A30]",
     Expired: "bg-destructive-bg text-destructive-fg",
     NotYetUsable: "bg-muted text-muted-foreground",
 };
@@ -85,7 +85,7 @@ export function DashboardView() {
             <Separator className="h-px"/>
 
             {balanceError && (
-                <p role="alert" className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#B5583B]">{balanceError}</p>
+                <p role="alert" className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#9C4A30]">{balanceError}</p>
             )}
 
             {notice && (
@@ -93,7 +93,7 @@ export function DashboardView() {
             )}
 
             {needsAction.length > 0 && (
-                <div role="status" className="flex items-start gap-3 rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#B5583B]">
+                <div role="status" className="flex items-start gap-3 rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#9C4A30]">
                     <AlertTriangle className="size-5 shrink-0"/>
                     <div>
                         {needsAction.map(p => (
@@ -103,7 +103,7 @@ export function DashboardView() {
                                 </span>
                                 {p.account === "Weeks1To5" && p.status === "ExpiringSoon" && (
                                     <button type="button" onClick={() => setTransferFrom({year: p.earningYear!, days: p.remainingDays ?? 0})}
-                                            className="inline-flex h-8 items-center rounded-lg border border-[#CE6B4C] bg-card px-3 text-xs font-medium text-[#B5583B] hover:bg-[#CE6B4C]/10">
+                                            className="inline-flex h-8 items-center rounded-lg border border-[#CE6B4C] bg-card px-3 text-xs font-medium text-[#9C4A30] hover:bg-[#CE6B4C]/10">
                                         Request transfer
                                     </button>
                                 )}
@@ -181,7 +181,8 @@ export function DashboardView() {
                 </>
             )}
 
-            <TeamCalendar team={team} from={asOf}/>
+            {/* Vises først, når saldoen er på plads, så kalenderen ikke bliver skubbet ned under indlæsning */}
+            {(balances || balanceError) && <TeamCalendar team={team} from={asOf}/>}
 
             {user?.id && (
                 <TransferDialog employeeId={user.id} earningYear={transferFrom?.year ?? null} remainingDays={transferFrom?.days ?? 0}
@@ -259,7 +260,7 @@ function TeamCalendar({team, from}: {team: TeamCalendarResponse | null, from: st
                         <th scope="row" className="sticky left-0 bg-card pr-3 pt-3 text-left font-medium text-muted-foreground">Away</th>
                         {workingDays.map(d => (
                             <td key={d.date} className={`pt-3 text-center ${startsWeek(d.date!) ? "border-l-2 border-[#E9E1D6]" : ""}`}>
-                                    <span className={(d.absent ?? 0) > 0 ? "font-semibold text-[#B5583B]" : "text-muted-foreground"}>
+                                    <span className={(d.absent ?? 0) > 0 ? "font-semibold text-[#9C4A30]" : "text-muted-foreground"}>
                                         {d.absent ?? 0}
                                     </span>
                             </td>

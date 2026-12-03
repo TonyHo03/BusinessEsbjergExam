@@ -52,7 +52,7 @@ export function EmployeeOverviewView() {
             <Separator className="h-px"/>
 
             {error && (
-                <p role="alert" className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#B5583B]">{error}</p>
+                <p role="alert" className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#9C4A30]">{error}</p>
             )}
 
             <div className="flex w-full gap-4">
@@ -66,7 +66,7 @@ export function EmployeeOverviewView() {
                 <Card className="flex-1">
                     <CardContent className="flex flex-col gap-6">
                         <p className="text-sm text-muted-foreground">Holiday that needs action</p>
-                        <p className="text-3xl font-semibold text-[#B5583B]">{expiring.length}</p>
+                        <p className="text-3xl font-semibold text-[#9C4A30]">{expiring.length}</p>
                         <p className="text-xs text-muted-foreground">
                             {hours(expiring.reduce((sum, r) => sum + (r.expiringHours ?? 0), 0))} expiring or expired – must be taken, transferred or paid out
                         </p>
@@ -142,7 +142,7 @@ export function EmployeeOverviewView() {
                                 <TableCell>{(r.pendingHours ?? 0) > 0 ? hours(r.pendingHours) : <span className="text-muted-foreground">–</span>}</TableCell>
                                 <TableCell>
                                     {(r.expiringHours ?? 0) > 0 ? (
-                                        <Badge className="bg-[#CE6B4C]/15 text-[#B5583B] gap-1">
+                                        <Badge className="bg-[#CE6B4C]/15 text-[#9C4A30] gap-1">
                                             <AlertTriangle className="size-3"/>
                                             {hours(r.expiringHours)} · {r.expiresOn && r.expiresOn < asOf ? "expired" : "expires"} {formatDate(r.expiresOn)}
                                         </Badge>

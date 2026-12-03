@@ -8,7 +8,7 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
-    SidebarHeader, SidebarMenuButton, SidebarMenuItem,
+    SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
     SidebarRail,
     SidebarSeparator,
 } from "@/components/ui/sidebar"
@@ -67,7 +67,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     return (
         <Sidebar collapsible="icon" {...props}>
             <SidebarHeader className="px-4 pt-6 gap-6">
-                <img src={logo} alt="Business Esbjerg" className="h-9 w-auto self-start"/>
+                {/* Bredde og højde fra SVG'en, så browseren reserverer pladsen, før billedet er hentet */}
+                <img src={logo} alt="Business Esbjerg" width={120} height={44} className="h-9 w-auto self-start"/>
                 <p className="group-data-[collapsible=icon]:hidden">Holiday Planner</p>
             </SidebarHeader>
             <SidebarContent className="flex items-center gap-4">
@@ -77,12 +78,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 {hasRole(user?.role, Roles.Admin) && <NavAdmin items={adminItems}/>}
             </SidebarContent>
             <SidebarFooter>
-                <SidebarMenuItem className="">
-                    <SidebarMenuButton render={<a href={"/help"} />}>
-                        <CircleHelp/>
-                        <span>Help &amp; company policy</span>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
+                {/* Et listepunkt skal ligge i en liste, så skærmlæsere læser det rigtigt op */}
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton render={<a href={"/help"} />}>
+                            <CircleHelp/>
+                            <span>Help &amp; company policy</span>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
                 <SidebarSeparator className="h-px bg-sidebar-foreground!"/>
                 <NavUser user={{name: user?.name!, email: user?.email!}} />
             </SidebarFooter>

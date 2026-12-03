@@ -113,14 +113,26 @@ builder.Services.AddAuthorization(AccessPolicies.Register);
 var origins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? ["http://localhost:3000"];
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origins).AllowCredentials().AllowAnyHeader().AllowAnyMethod()));
 
+// Komprimerer svar (JS, CSS, JSON), så der sendes mindre data
+builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseResponseCompression();
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    // Filerne har et hash i navnet, der skifter ved hver build, så browseren kan gemme dem i et år
+    OnPrepareResponse = ctx =>
+    {
+        if (ctx.File.Name != "index.html")
+            ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+    }
+});
 app.UseOpenApi();
 app.UseSwaggerUi();
 

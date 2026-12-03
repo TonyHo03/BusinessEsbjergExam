@@ -63,7 +63,7 @@ export function DaysOffView() {
             <Separator className="h-px"/>
 
             {error && (
-                <p role="alert" className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#B5583B]">{error}</p>
+                <p role="alert" className="rounded-lg border border-[#CE6B4C] bg-[#CE6B4C]/10 px-4 py-3 text-sm text-[#9C4A30]">{error}</p>
             )}
 
             <div className="flex items-center gap-2">
@@ -106,7 +106,7 @@ export function DaysOffView() {
                                     </TableCell>
                                     <TableCell>{d.name}</TableCell>
                                     <TableCell>
-                                        <Badge className={d.isCompany ? "bg-[#CE6B4C]/15 text-[#B5583B]" : "bg-muted text-muted-foreground"}>
+                                        <Badge className={d.isCompany ? "bg-[#CE6B4C]/15 text-[#9C4A30]" : "bg-muted text-muted-foreground"}>
                                             {d.isCompany ? "Company day off" : "Public holiday"}
                                         </Badge>
                                     </TableCell>
