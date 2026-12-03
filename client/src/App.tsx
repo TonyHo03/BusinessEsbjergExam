@@ -1,5 +1,5 @@
 import "./index.css";
-import {Route, Routes} from "react-router";
+import {Navigate, Route, Routes} from "react-router";
 import {LoginView} from "./pages/login.tsx";
 import { PendingApprovalsPage } from "./pages/PendingApprovalsPage";
 import {AppLayout} from "./components/appLayout.tsx";
@@ -23,6 +23,7 @@ export function App() {
         <div className="flex justify-center items-center w-full h-screen bg-background">
             <Routes>
                 <Route path={"/login"} element={<LoginView/>}/>
+                <Route path={"/"} element={<Navigate to={routes.dashboard} replace/>}/>
 
                 <Route element={<RequireAuth/>}>
                     <Route element={<AppLayout/>}>

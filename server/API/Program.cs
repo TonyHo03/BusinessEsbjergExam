@@ -119,6 +119,7 @@ app.UseExceptionHandler();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseOpenApi();
 app.UseSwaggerUi();
@@ -129,6 +130,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.MapControllers();
+app.MapFallbackToFile("index.html");
 
 app.Run();
 
