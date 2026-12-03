@@ -29,7 +29,7 @@ public class EmployeeService(AppDb db, PasswordHasher hasher)
         if (await db.Employees.AnyAsync(e => e.Email == email))
             throw new InvalidOperationException("A user with this email already exists.");
 
-        if (request.Password.Length < MinPasswordLength) throw new InvalidOperationException($"Password is too short, minimum length is {MinPasswordLength}");
+        CheckPassword(request.Password);
 
         await CheckOnlyOne(request.Role, Guid.Empty);
 
@@ -94,6 +94,8 @@ public class EmployeeService(AppDb db, PasswordHasher hasher)
 
         if (!success) throw new ValidationException("Wrong current password");
 
+        CheckPassword(request.NewPassword);
+
         employee.PasswordHash = hasher.Hash(request.NewPassword);
 
         await db.UpdateAsync(employee);
@@ -126,9 +128,16 @@ public class EmployeeService(AppDb db, PasswordHasher hasher)
     {
         if (password.Length > MaxPasswordLength) return null;
 
-        var employee = await GetByEmail(email);
+        // En ukendt email skal se ud som en forkert adgangskode, så man ikke kan gætte hvilke brugere der findes
+        var employee = await db.Employees.FirstOrDefaultAsync(u => u.Email == email);
         var ok = hasher.Verify(employee?.PasswordHash ?? hasher.DummyHash, password);
         return employee is not null && ok ? new EmployeeDto(employee) : null;
+    }
+
+    private static void CheckPassword(string password)
+    {
+        if (password.Length < MinPasswordLength || password.Length > MaxPasswordLength)
+            throw new ValidationException($"The password must be between {MinPasswordLength} and {MaxPasswordLength} characters.");
     }
 
     private static string CheckEmail(string email)

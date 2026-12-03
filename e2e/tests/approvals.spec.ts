@@ -1,18 +1,18 @@
 ﻿import {expect, test} from "@playwright/test";
-import {API, login, randomMondayAhead, users} from "./helpers";
-
-const METTE_ID = "11111111-1111-1111-1111-111111111111";
+import {login, pickDates, randomWeekAhead, users} from "./helpers";
 
 test("holiday is approved, the employee asks to cancel it, and accounting approves the cancellation", async ({page}) => {
     const comment = `E2E ${Date.now()}`;
-    const monday = randomMondayAhead();
+    const {start, end} = randomWeekAhead();
 
-    // Mette søger én dag fri. Request holiday-siden er ikke færdig, så ansøgningen sendes direkte til API'et
+    // Mette søger to dage fri på Request holiday-siden
     await login(page, users.mette);
-    const submit = await page.request.post(`${API}/api/requests`, {
-        data: {employeeId: METTE_ID, account: "Weeks1To5", startDate: monday, endDate: monday, comment},
-    });
-    expect(submit.status(), await submit.text()).toBe(201);
+    await page.goto("/request-holidays");
+    await pickDates(page, start, end);
+    await page.getByPlaceholder("Add a short note...").fill(comment);
+    await page.getByRole("button", {name: "Submit request"}).click();
+    await expect(page).toHaveURL(/\/my-requests/);
+    
 
     // Bogholderiet godkender
     await login(page, users.admin);

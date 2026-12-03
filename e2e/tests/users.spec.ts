@@ -14,7 +14,7 @@ test("admin creates an employee and is asked for a work schedule right away", as
     const create = page.getByRole("dialog");
     await create.getByLabel("Name", {exact: true}).fill(name);
     await create.getByLabel("Email", {exact: true}).fill(email);
-    await create.getByLabel("Temporary password").fill("Password123");
+    await create.getByLabel("Temporary password").fill("Password1234");
     await create.getByRole("button", {name: "Create"}).click();
 
     // Skemadialogen åbner af sig selv, fordi en ny medarbejder skal have et skema

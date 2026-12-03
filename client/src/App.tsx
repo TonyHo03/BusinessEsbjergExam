@@ -44,11 +44,6 @@ export function App() {
                             <Route path={routes.parameters} element={<ParametersView/>}/>
                             <Route path={routes.daysOff} element={<DaysOffView/>}/>
                         </Route>
-
-                        <Route path={routes.pendingApprovals} element={<PendingApprovalsPage/>}/>
-                        <Route path={routes.employeeOverview} element={<EmployeeOverviewView/>}/>
-                        <Route path={routes.userManagement} element={<UserManagementView/>}/>
-                        <Route path={routes.parameters} element={<ParametersView/>}/>
                     </Route>
                 </Route>
             </Routes>

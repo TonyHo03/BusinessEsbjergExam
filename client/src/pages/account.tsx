@@ -174,13 +174,13 @@ function PasswordCard() {
                     </div>
                     <div className="grid gap-2">
                         <Label htmlFor="newPassword">New password</Label>
-                        <Input id="newPassword" type="password" autoComplete="new-password" minLength={8}
+                        <Input id="newPassword" type="password" autoComplete="new-password" minLength={12}
                                value={newPassword} onChange={e => setNewPassword(e.target.value)} required />
                         <p className="text-xs text-muted-foreground">At least 8 characters.</p>
                     </div>
                     <div className="grid gap-2">
                         <Label htmlFor="confirmPassword">Confirm new password</Label>
-                        <Input id="confirmPassword" type="password" autoComplete="new-password" minLength={8}
+                        <Input id="confirmPassword" type="password" autoComplete="new-password" minLength={12}
                                value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required />
                     </div>
 
