@@ -89,6 +89,13 @@ builder.Services
                     ctx.Fail("User no longer exists");
                     return;
                 }
+                
+                if (employee.Status == Status.Inactive)
+                {
+                    // En deaktiveret bruger mister adgangen med det samme, ikke først når tokenet udløber
+                    ctx.Fail("User is deactivated");
+                    return;
+                }
 
                 var identity = (ClaimsIdentity) ctx.Principal.Identity!;
                 
