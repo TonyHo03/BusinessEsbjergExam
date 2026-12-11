@@ -46,6 +46,9 @@ public class RequestStateMachine
             return TransitionResult.Deny(current, $"Only pending requests can be {target.ToString().ToLowerInvariant()}");
         if (!ctx.ActorHasAccountingRights)
             return TransitionResult.Deny(current, $"Only accounting can {verb} requests");
+        // Ingen må godkende eller afvise sin egen ansøgning, heller ikke via API'et
+        if (ctx.ActorIsOwner)
+            return TransitionResult.Deny(current, $"You cannot {verb} your own request");
         if (requireReason && string.IsNullOrWhiteSpace(ctx.Reason))
             return TransitionResult.Deny(current, "A reason is required when rejecting a request");
 
@@ -86,6 +89,8 @@ public class RequestStateMachine
     {
         if (!ctx.ActorHasAccountingRights)
             return TransitionResult.Deny(current, "Only accounting can decide on a cancellation");
+        if (ctx.ActorIsOwner)
+            return TransitionResult.Deny(current, "You cannot decide on your own cancellation");
 
         if (!approve)
         {

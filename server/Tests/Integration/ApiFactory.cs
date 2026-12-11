@@ -14,6 +14,10 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public static readonly Guid MetteId = Guid.Parse("11111111-1111-1111-1111-111111111111");
 
+    // En anden rigtig medarbejder, så bogholderen i testene ikke godkender sin egen ferie.
+    // Rollen i testene kommer fra X-Test-Role, så i databasen er hun bare medarbejder.
+    public static readonly Guid AccountantId = Guid.Parse("22222222-2222-2222-2222-222222222222");
+
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter() }
@@ -35,6 +39,13 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await connection.OpenAsync();
         await using var command = new NpgsqlCommand(script, connection);
         await command.ExecuteNonQueryAsync();
+
+        await using var accountant = new NpgsqlCommand(
+            $"""
+             INSERT INTO employee (id, name, email, password_hash, role, start_date)
+             VALUES ('{AccountantId}', 'Bo Bogholder', 'bo@businessesbjerg.com', '', 'Employee', '2025-09-01');
+             """, connection);
+        await accountant.ExecuteNonQueryAsync();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
