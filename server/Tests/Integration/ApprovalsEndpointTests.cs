@@ -9,8 +9,8 @@ namespace Tests.Integration;
 public class ApprovalsEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private static readonly string Mette = ApiFactory.MetteId.ToString();
-    // approval_audit.actor_id skal pege på en rigtig medarbejder, så "bogholderen" er Mette med Accountant-rollen
-    private static readonly string Accountant = ApiFactory.MetteId.ToString();
+    // En anden medarbejder end Mette, fordi ingen må godkende sin egen ferie
+    private static readonly string Accountant = ApiFactory.AccountantId.ToString();
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
