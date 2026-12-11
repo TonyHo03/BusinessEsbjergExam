@@ -16,13 +16,25 @@ The Business Esbjerg Holiday Planner is an application for managing holiday bala
 
 The app may sleep when unused to save resources. The first visit can take up to 2 minutes to load. If it fails, reload the page.
 
+## Running locally
+
+Requirements: Docker, .NET 10 SDK, Bun and Node.js (for Playwright).
+
+1. Start the database: `docker compose up -d` (PostgreSQL on port 5433, initialised with `db/init.sql`)
+2. Start the API: `dotnet run --project server/API` → http://localhost:5265/swagger
+3. Start the client: `cd client`, `bun install`, `bun dev` → http://localhost:3000
+4. Run the server tests: `dotnet test` (requires Docker for Testcontainers)
+5. Run the E2E tests: `cd e2e`, `npm ci`, `npx playwright install`, `npx playwright test` (only the database needs to be running; Playwright starts the API and client)
+
+In development, the admin account comes from `Seed:AdminEmail` and `Seed:AdminPassword` in `server/API/appsettings.Development.json`. These values are only used locally.
+
 ## System requirements
 
 The project follows the rules and clarifications from Business Esbjerg:
 
 It tracks holiday time, not salary or other monetary amounts.
 
-Balances and holiday usage are handled in hours, to two decimal places. Hours represent the value of days off; holiday entitlement is fundamentally a right to days off.
+Holiday entitlement is fundamentally a right to days off. The ledger stores both days and hours; hours represent the value of the days off and are shown to two decimal places.
 
 Week 1–5 and week 6 balances are tracked separately.
 
@@ -86,7 +98,7 @@ Passwords are hashed with Argon2id. Login sets a JWT in an HTTP-only cookie. Pro
 
 **Unit and integration tests:** xUnit
 
-**End-to-end tests**: Playwright
+**End-to-end tests:** Playwright
 
 **Local database:** Docker Compose
 
@@ -94,7 +106,7 @@ Passwords are hashed with Argon2id. Login sets a JWT in an HTTP-only cookie. Pro
 
 ## Testing Strategy
 
-We mainly followed a test-last approach: we implemented features and then added tests to verify. They were structured with AAA (Arrange, Act, Assert)
+We mainly followed a test-last approach: we implemented features and then added tests to verify them. The tests are structured with AAA (Arrange, Act, Assert).
 
 We test the project at three levels to check individual rules, interactions with the database and API, and complete user workflows in the browser.
 
@@ -120,19 +132,19 @@ The system is deployed to Fly.io
 
 ## GitHub Actions
 
-GitHub Actions runs the server tests, builds the client, and runs the Playwright end-to-end tests on pushes and pull requests targeting master. The ci.yml workflow deploys to Fly.io after these checks pass. A separate fly-deploy.yml workflow also deploys to Fly.io on pushes to main and master.
+GitHub Actions runs the server tests, builds the client, and runs the Playwright end-to-end tests on pushes and pull requests targeting master. The ci.yml workflow deploys to Fly.io after these checks pass.
 
 ## GitHub workflow and project board
 
 We planned the work as GitHub issues on a GitHub Project with a Kanban board. The board has five columns: Backlog, Ready, In progress, In review and Done. Each issue title starts with its area; BE, FE, OPS or DOC. We worked the same way on every issue:
 
-Pick an issue and move it to Ready or In progress. 
+Pick an issue and move it to Ready or In progress.
 
 Create a branch from master named after the feature, for example feature/request-approvals.
 
 Open a pull request that links the issue, and move the card to In review. A teammate reviews the pull request.
 
-GitHub Actions builds the server and the client and runs the xUnit tests on the pull request. We merge into master when the checks pass and the review is approved.
+GitHub Actions runs the server tests, builds the client and runs the end-to-end tests on the pull request. We merge into master when the checks pass and the review is approved.
 
 The issue moves to Done.
 
@@ -167,7 +179,7 @@ After:
 
 ![img_2.png](img_2.png)
 
-The Lighthouse scores are estimates and can vary between runs. We fixed the accessibility, best practices and SEO that Lighthouse reported.
+The Lighthouse scores are estimates and can vary between runs. We fixed the accessibility, best practices and SEO issues that Lighthouse reported.
 
 ### Carbon release
 
