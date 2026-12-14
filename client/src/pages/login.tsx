@@ -14,6 +14,8 @@ export function LoginView() {
 
     const [email, setEmail] = useState<string>("");
     const [password, setPassword] = useState<string>("");
+    const [error, setError] = useState<string | null>(null);
+    const [signingIn, setSigningIn] = useState(false);
     const {user, refresh} = useAuth();
     const navigate = useNavigate();
 
@@ -24,12 +26,21 @@ export function LoginView() {
 
     const handleLogin = async (e: FormEvent) => {
         e.preventDefault(); // undgå at siden genindlæses
+        setError(null);
+        setSigningIn(true);
         try {
             await api.api.authLogin({email: email, password: password});
             await refresh();
         }
-        catch (err) {
-            console.log(err);
+        catch (err: any) {
+            // Den genererede klient kaster svaret med status. Svarer serveren slet ikke, er der ingen status.
+            const status = err?.status;
+            if (status === 401) setError("Wrong email or password");
+            else if (status === 403) setError("This account has been deactivated");
+            else setError("Could not reach the server. It may be starting up – please try again in a minute.");
+        }
+        finally {
+            setSigningIn(false);
         }
     }
 
@@ -68,8 +79,9 @@ export function LoginView() {
                             <Label className="text-[#0F2338] font-bold">Password</Label>
                             <Input type="password" value={password} onChange={e => setPassword(e.target.value)} className="border-2 border-[#EBE3D5] h-10 focus-visible:ring-[#ce6b4c] text-[#0F2338] transition-all"/>
                         </div>
+                        {error && <p role="alert" className="text-sm text-destructive-fg bg-destructive-bg rounded-lg px-3 py-2">{error}</p>}
                     </div>
-                    <button type="submit" className="flex justify-center items-center w-full h-10 bg-[#ce6b4c] text-primary-foreground font-semibold text-sm rounded-lg gap-3"><ArrowRight/>Sign In</button>
+                    <button type="submit" disabled={signingIn} className="flex justify-center items-center w-full h-10 bg-[#ce6b4c] text-primary-foreground font-semibold text-sm rounded-lg gap-3 disabled:opacity-60"><ArrowRight/>{signingIn ? "Signing in…" : "Sign In"}</button>
                     <div className="flex w-full justify-center">
                         <Label className="text-muted-foreground">Forgot password? Ask an administrator to reset it.</Label>
                     </div>
